@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>備品チェック</title>
+<link rel="stylesheet" href="style.css?v=20261212">
+</head>
+<body>
+<header class="top">
+  <h1>備品チェック</h1>
+  <div class="meta">
+    <label>日付 <input type="date" id="date"></label>
+    <label>担当 <input type="text" id="staff" placeholder="名前" autocomplete="off"></label>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<section class="card">
+  <h2>メモ（補充が必要なもの など）</h2>
+  <textarea id="memo" rows="3" placeholder="例）オイル残り少なめ、ビール発注済み"></textarea>
+</section>
+
+<section class="card">
+  <h2>報告文</h2>
+  <pre id="report"></pre>
+  <div class="btns">
+    <button id="copy" class="primary">報告文をコピー</button>
+  </div>
+  <p class="hint">コピーしたら、LINEのグループに貼り付けて送ってください。</p>
+</section>
+
+<section class="card sub">
+  <h2>前回の数を読み込む</h2>
+  <p class="hint">別のスマホで報告した次は、LINEの前回の報告文をコピーしてここに貼り付けると、数が入ります。</p>
+  <textarea id="paste" rows="3" placeholder="ここに前回の報告文を貼り付け"></textarea>
+  <div class="btns">
+    <button id="load">読み込む</button>
+    <button id="clear" class="ghost">数をすべて0にする</button>
+  </div>
+</section>
+
+<div id="toast"></div>
+<script src="app.js?v=20261212"></script>
+</body>
+</html>
