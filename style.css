@@ -49,3 +49,8 @@ pre#report{white-space:pre-wrap;background:#faf8f4;border:1px dashed var(--line)
   border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
 
+.row.level{flex-wrap:wrap;gap:6px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{padding:8px 9px;border-radius:16px;border:1px solid var(--line);background:#fbf9f6;font-size:13px;color:var(--ink)}
+.chips button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:bold}
+.row.level.changed .chips button.on{box-shadow:0 0 0 2px #f3dfb5}

@@ -4,7 +4,7 @@ const SECTIONS = [
     { name: "キャミ" }, { name: "下着", unit: "セット" }, { name: "ベビド" }, { name: "ショーパン" },
   ]},
   { title: "タオル・オイル", items: [
-    { name: "オイル" }, { name: "防水" }, { name: "大判" }, { name: "フェイス" }, { name: "バスタオル" },
+    { name: "オイル" }, { name: "オイルパウチ", level: true }, { name: "防水" }, { name: "大判" }, { name: "フェイス" }, { name: "バスタオル" },
   ]},
   { title: "衣装", items: [
     { name: "そらいろセット" }, { name: "ワンピース" },
@@ -13,6 +13,8 @@ const SECTIONS = [
     { name: "水" }, { name: "ビール" }, { name: "ハイボール" }, { name: "お茶" }, { name: "缶コーヒー" },
   ]},
 ];
+// 残量で答える項目（level: true）の選択肢
+const LEVELS = ["満タン", "多め", "半分", "少なめ", "なし"];
 // 金庫：基準額と金種
 const SAFE_BASE = 20000;
 const BILLS = [10000, 5000, 1000, 500, 100];
@@ -53,6 +55,26 @@ function stepper(id, label, unit, prev) {
   return row;
 }
 
+function levelRow(id, label, prev) {
+  const row = document.createElement("div");
+  row.className = "row level";
+  const cur = (state.counts && LEVELS.includes(state.counts[id])) ? state.counts[id] : "";
+  row.innerHTML = `
+    <div class="name">${label}<small>（残量）</small>
+      ${prev ? `<span class="prev">前回 ${prev}</span>` : ""}</div>
+    <input type="hidden" id="${id}" data-level="1" value="${cur}">
+    <div class="chips">${LEVELS.map(l => `<button type="button" data-l="${l}"${l === cur ? ' class="on"' : ""}>${l}</button>`).join("")}</div>`;
+  const inp = row.querySelector("input");
+  row.querySelectorAll(".chips button").forEach(b => b.onclick = () => {
+    inp.value = b.dataset.l;
+    row.querySelectorAll(".chips button").forEach(x => x.classList.toggle("on", x === b));
+    row.classList.toggle("changed", !!prev && inp.value !== prev);
+    update();
+  });
+  row.classList.toggle("changed", !!prev && cur !== prev);
+  return row;
+}
+
 function render() {
   const app = $("#app"); app.innerHTML = "";
   const prev = state.prev || {};
@@ -60,7 +82,9 @@ function render() {
     const c = document.createElement("section");
     c.className = "card";
     c.innerHTML = `<h2>${sec.title}</h2>`;
-    sec.items.forEach(it => c.appendChild(stepper("i_" + it.name, it.name, it.unit, prev["i_" + it.name])));
+    sec.items.forEach(it => c.appendChild(it.level
+      ? levelRow("i_" + it.name, it.name, prev["i_" + it.name])
+      : stepper("i_" + it.name, it.name, it.unit, prev["i_" + it.name])));
     app.appendChild(c);
   });
   const s = document.createElement("section");
@@ -74,7 +98,8 @@ function render() {
 
 function counts() {
   const c = {};
-  document.querySelectorAll("#app input").forEach(i => c[i.id] = Math.max(0, Number(i.value) || 0));
+  document.querySelectorAll("#app input").forEach(i =>
+    c[i.id] = i.dataset.level ? i.value : Math.max(0, Number(i.value) || 0));
   return c;
 }
 
@@ -97,7 +122,9 @@ function buildReport(c, total, diff) {
   if ($("#staff").value.trim()) L.push(`担当：${$("#staff").value.trim()}`);
   SECTIONS.forEach(sec => {
     L.push("", `■${sec.title}`);
-    sec.items.forEach(it => L.push(`${it.name}：${c["i_" + it.name]}${it.unit || ""}`));
+    sec.items.forEach(it => L.push(it.level
+      ? `${it.name}：${c["i_" + it.name] || "未確認"}`
+      : `${it.name}：${c["i_" + it.name]}${it.unit || ""}`));
   });
   const parts = BILLS.filter(b => c["b_" + b] > 0).map(b => `${yen(b)}×${c["b_" + b]}`);
   L.push("", "■金庫", `金庫：${yen(total)}`);
@@ -113,6 +140,11 @@ function parseReport(text) {
   const c = {};
   const norm = text.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/:/g, "：");
   SECTIONS.forEach(sec => sec.items.forEach(it => {
+    if (it.level) {
+      const m = norm.match(new RegExp("^\\s*" + it.name + "\\s*：\\s*(" + LEVELS.join("|") + ")", "m"));
+      if (m) c["i_" + it.name] = m[1];
+      return;
+    }
     const m = norm.match(new RegExp("^\\s*" + it.name + "\\s*：\\s*(\\d+)", "m"));
     if (m) c["i_" + it.name] = Number(m[1]);
   }));
