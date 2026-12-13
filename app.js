@@ -4,10 +4,10 @@ const SECTIONS = [
     { name: "キャミ" }, { name: "下着", unit: "セット" }, { name: "ベビド" }, { name: "ショーパン" },
   ]},
   { title: "タオル・オイル", items: [
-    { name: "オイルボトル" }, { name: "オイルパウチ", level: true }, { name: "防水" }, { name: "大判" }, { name: "フェイス" }, { name: "バスタオル" },
+    { name: "オイルボトル" }, { name: "防水" }, { name: "大判" }, { name: "フェイス" }, { name: "バスタオル" },
   ]},
   { title: "液体類", items: [
-    { name: "マウスウォッシュ", level: true }, { name: "ローション", level: true }, { name: "ボディーソープ", level: true },
+    { name: "オイルパウチ", level: true }, { name: "マウスウォッシュ", level: true }, { name: "ローション", level: true }, { name: "ボディーソープ", level: true },
   ]},
   { title: "衣装", items: [
     { name: "そらいろセット" },
